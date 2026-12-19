@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desafio dos R$ 20.000</title>
+  <meta name="description" content="Marque os valores que você já guardou e acompanhe sua meta de R$ 20.000.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Desafio dos R$ 20.000">
+  <meta property="og:description" content="Uma tabela interativa para acompanhar sua economia até R$ 20.000.">
+  <meta property="og:image" content="__ZAPIA_SITE_ORIGIN__/_z/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="__ZAPIA_SITE_ORIGIN__/_z/og.png">
+  <link rel="manifest" href="__ZAPIA_SITE_URL__/manifest.webmanifest">
+  <meta name="theme-color" content="#f5f1e8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Desafio 20 mil">
+  <link rel="apple-touch-icon" href="__ZAPIA_SITE_URL__/apple-touch-icon.png">
+  <style>
+    :root { color-scheme: light; --ink:#25251f; --muted:#73736a; --red:#d94b4b; --paper:#fffdf8; --line:#e8e3d8; }
+    * { box-sizing:border-box }
+    body { margin:0; padding:22px 14px 36px; background:#f5f1e8; color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:16px; }
+    main { width:min(100%,760px); margin:0 auto; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:clamp(18px,5vw,34px); box-shadow:0 12px 35px #46391a0d; }
+    header { text-align:center; margin-bottom:22px; }
+    .eyebrow { margin:0 0 7px; color:#79776d; font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(25px,6vw,38px); line-height:1.12; letter-spacing:-.04em; }
+    .subtitle { color:var(--muted); margin:10px 0 0; line-height:1.45; }
+    .goal { display:inline-block; color:#b52e32; background:#fff0ed; border-radius:999px; padding:6px 12px; margin-top:13px; font-weight:800; }
+    .grid-wrap { overflow-x:auto; padding:3px 0 8px; }
+    .grid { min-width:440px; display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:7px; }
+    .cell { min-width:0; height:46px; border:1px solid #dfdacf; border-radius:10px; color:#34342f; background:#fff; font:700 15px/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; user-select:none; transition:background .14s,border-color .14s,transform .14s; }
+    .cell:active { transform:scale(.94); }
+    .cell:hover { border-color:#d78d88; }
+    .cell[aria-pressed="true"] { color:white; background:var(--red); border-color:var(--red); box-shadow:0 3px 8px #d94b4b35; }
+    .cell:focus-visible, .reset:focus-visible { outline:3px solid #315f9c; outline-offset:2px; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0 12px; }
+    .stat { background:#f7f4ed; border:1px solid var(--line); border-radius:15px; padding:15px; }
+    .stat-label { display:block; color:var(--muted); font-size:13px; margin-bottom:5px; }
+    .stat strong { font-size:clamp(19px,5vw,25px); letter-spacing:-.03em; }
+    .progress-track { height:11px; background:#ebe7de; border-radius:99px; overflow:hidden; margin:14px 0 7px; }
+    .progress { width:0%; height:100%; background:linear-gradient(90deg,#ec7a62,var(--red)); border-radius:inherit; transition:width .2s; }
+    .progress-label { color:var(--muted); font-size:13px; text-align:right; margin:0; }
+    .notice { min-height:22px; text-align:center; color:#a63b3b; font-size:14px; font-weight:600; margin:9px 0 0; }
+    .actions { text-align:center; margin-top:12px; }
+    .reset { min-height:44px; padding:0 17px; border-radius:11px; border:1px solid #d9d3c8; background:transparent; color:#53534c; font:650 14px system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+    .footnote { color:#858278; font-size:12px; line-height:1.5; text-align:center; margin:18px 0 0; }
+    .noscript { color:#a63b3b; text-align:center; }
+    @media (max-width:520px) { body{padding:12px 8px 24px}.card{padding:18px 12px;border-radius:18px}.grid{min-width:0;gap:4px}.cell{height:auto;aspect-ratio:1/1;border-radius:7px;font-size:clamp(10px,3.3vw,14px);padding:0}.stats{gap:8px}.stat{padding:12px 10px} }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" data-zid="desafio">
+      <header>
+        <p class="eyebrow">Meu plano de economia</p>
+        <h1 data-zid="titulo">Desafio dos R$ 20.000</h1>
+        <p class="subtitle">Toque em um valor quando guardar aquele dinheiro. Toque de novo para desmarcar.</p>
+        <span class="goal">Meta: R$ 20.000</span>
+      </header>
+      <div class="grid-wrap" aria-label="Tabela de valores de 1 a 200">
+        <div class="grid" id="grid"></div>
+      </div>
+      <section class="stats" aria-live="polite" data-zid="resumo">
+        <div class="stat"><span class="stat-label">Já guardei</span><strong id="saved">R$ 0,00</strong></div>
+        <div class="stat"><span class="stat-label">Falta para a meta</span><strong id="remaining">R$ 20.000,00</strong></div>
+      </section>
+      <div class="progress-track" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="0"><div class="progress" id="progress"></div></div>
+      <p class="progress-label" id="percent">0% concluído</p>
+      <p class="notice" id="notice" aria-live="polite"></p>
+      <div class="actions"><button class="reset" id="reset" type="button">Desmarcar todos</button></div>
+      <p class="footnote">A tabela vai de R$ 1 a R$ 200. A soma de todos os quadrados é R$ 20.100; para manter a meta exata, não é possível marcar um valor que ultrapasse R$ 20.000. As marcações não ficam salvas se recarregar ou fechar a página.</p>
+      <noscript><p class="noscript">Ative o JavaScript do navegador para marcar os valores e ver os totais.</p></noscript>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const goal = 20000;
+      const chosen = new Set();
+      const grid = document.getElementById('grid');
+      const savedEl = document.getElementById('saved');
+      const remainingEl = document.getElementById('remaining');
+      const progress = document.getElementById('progress');
+      const percent = document.getElementById('percent');
+      const notice = document.getElementById('notice');
+      const bar = document.querySelector('[role="progressbar"]');
+      const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+      for (let value=1; value<=200; value++) {
+        const button = document.createElement('button');
+        button.className='cell'; button.type='button'; button.textContent=value;
+        button.setAttribute('aria-label',`R$ ${value},00`); button.setAttribute('aria-pressed','false');
+        button.addEventListener('click', () => {
+          notice.textContent='';
+          if (chosen.has(value)) { chosen.delete(value); button.setAttribute('aria-pressed','false'); }
+          else {
+            const total = [...chosen].reduce((sum,n)=>sum+n,0);
+            if (total + value > goal) { notice.textContent=`Esse valor ultrapassaria a meta. Faltam ${money(goal-total)}.`; return; }
+            chosen.add(value); button.setAttribute('aria-pressed','true');
+          }
+          update();
+        });
+        grid.appendChild(button);
+      }
+      function update() {
+        const total=[...chosen].reduce((sum,n)=>sum+n,0);
+        const left=goal-total;
+        savedEl.textContent=money(total); remainingEl.textContent=money(left);
+        const pct=total/goal*100;
+        progress.style.width=`${pct}%`; percent.textContent=`${pct.toLocaleString('pt-BR',{maximumFractionDigits:1})}% concluído`;
+        bar.setAttribute('aria-valuenow',String(total));
+        if (left===0) notice.textContent='Meta alcançada! Parabéns!';
+      }
+      document.getElementById('reset').addEventListener('click',()=>{
+        chosen.clear(); grid.querySelectorAll('.cell').forEach(button=>button.setAttribute('aria-pressed','false'));
+        notice.textContent=''; update();
+      });
+    })();
+  </script>
+</body>
+</html>
